@@ -1,3 +1,5 @@
+<a href="https://www.buymeacoffee.com/ArabicAI" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+
 # Astra 6.3 · Drone Hunt
 
 Fly through a mountain valley on your PC and use your Android phone as a motion controller. Tilt to aim, hold **FIRE** to shoot, and steer through the gold rings. The game runs in your browser with Three.js. The phone needs no app.
