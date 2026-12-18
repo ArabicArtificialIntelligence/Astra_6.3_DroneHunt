@@ -1,0 +1,287 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: white;
+  font:
+    15px Arial,
+    sans-serif;
+  overflow: hidden;
+  background: #6ebce5;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+header,
+.tools,
+.brand,
+button,
+#hud,
+#score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  justify-content: space-between;
+  padding: 26px 3vw;
+}
+.brand {
+  font: bold italic 26px Arial;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 10px #18385355;
+}
+.brand svg {
+  filter: drop-shadow(0 2px 5px #18385344);
+}
+button,
+#hud,
+#score,
+#heading,
+#notice,
+footer {
+  background: #092236db;
+  border: 1px solid #ffffff35;
+  color: white;
+  border-radius: 14px;
+  font-weight: bold;
+  backdrop-filter: blur(14px);
+}
+button {
+  padding: 0 16px;
+  height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+  justify-content: center;
+}
+button:hover {
+  background: #174460;
+}
+#full {
+  width: 44px;
+  padding: 0;
+}
+i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffc464;
+}
+.on i {
+  background: #55efbf;
+}
+#pair {
+  position: absolute;
+  top: 49%;
+  left: 4vw;
+  transform: translateY(-50%);
+  background: linear-gradient(150deg, #102e45fa, #091f33f5);
+  width: 336px;
+  padding: 28px;
+  text-align: center;
+  border-radius: 24px;
+  border: 1px solid #ffffff44;
+  box-shadow: 0 18px 65px #12365350;
+}
+.label,
+span:not(#status) {
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  font-weight: bold;
+  color: #74e8e1;
+}
+h1 {
+  font-size: 27px;
+  letter-spacing: -1px;
+  margin: 12px 0 8px;
+}
+p {
+  color: #cfdfec;
+  line-height: 1.45;
+  margin: 0 auto 18px;
+}
+#qr {
+  width: 186px;
+  height: 186px;
+  border-radius: 12px;
+}
+#address {
+  font: 13px monospace;
+  margin: 10px 0;
+}
+.small {
+  font-size: 13px;
+  color: #afc6d7;
+}
+#play {
+  width: 100%;
+  background: #72eee1;
+  color: #092236;
+  border: none;
+}
+#play:hover {
+  background: white;
+}
+b {
+  font-size: 21px;
+}
+#hud,
+#score,
+#heading,
+#notice,
+footer {
+  position: absolute;
+  padding: 14px 21px;
+  font-size: 13px;
+}
+#hud,
+#score {
+  bottom: 26px;
+}
+#hud {
+  left: 3vw;
+  gap: 25px;
+}
+#hud span {
+  display: block;
+  margin-bottom: 4px;
+}
+strong {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+#score {
+  right: 3vw;
+}
+em {
+  border: 4px solid #ffbf38;
+  border-radius: 100%;
+  width: 23px;
+  height: 23px;
+}
+#heading,
+#notice,
+footer {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#heading {
+  top: 26px;
+  letter-spacing: 2px;
+}
+#notice {
+  top: 18%;
+}
+footer {
+  bottom: 30px;
+}
+@media (max-height: 770px) {
+  #pair {
+    transform: translateY(-50%) scale(0.83);
+    transform-origin: left center;
+  }
+  #hud,
+  #score {
+    bottom: 10px;
+    padding: 9px 15px;
+  }
+  header {
+    padding-top: 12px;
+  }
+  #heading {
+    top: 12px;
+  }
+}
+@media (max-height: 620px) {
+  #pair {
+    transform: translateY(-50%) scale(0.65);
+  }
+}
+@media (max-width: 1250px) {
+  footer {
+    bottom: 110px;
+  }
+}
+@media (max-width: 740px) {
+  #heading,
+  footer {
+    display: none;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  #hud {
+    gap: 10px;
+  }
+  #hud span {
+    font-size: 9px;
+  }
+  strong {
+    font-size: 17px;
+  }
+}
+#score {
+  gap: 22px;
+}
+#score span {
+  display: block;
+  margin-bottom: 4px;
+}
+#score div:first-child span {
+  color: #ffc45c;
+}
+#sight,
+#reward {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 2px #102335);
+}
+#sight {
+  width: 42px;
+  height: 42px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(currentColor 2px, transparent 3px);
+}
+#sight.lock {
+  color: #ffea61;
+}
+#sight:before,
+#sight:after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  background:
+    linear-gradient(currentColor, currentColor) center top/2px 11px no-repeat,
+    linear-gradient(currentColor, currentColor) center bottom/2px 11px no-repeat;
+}
+#sight:after {
+  transform: rotate(90deg);
+}
+#reward {
+  left: 50%;
+  top: 26%;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffed93;
+  font-size: 20px;
+}
+@media (max-width: 1300px) {
+  footer {
+    bottom: 115px;
+  }
+}
+@media (max-width: 740px) {
+  #score {
+    gap: 10px;
+    bottom: 95px;
+  }
+  #score span {
+    font-size: 9px;
+  }
+}

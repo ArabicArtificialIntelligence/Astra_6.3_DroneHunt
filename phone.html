@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no"
+  />
+  <link rel="icon" href="data:," /><title>Skyline Controller</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #081e31;
+      color: white;
+      font: 16px system-ui;
+      text-align: center;
+      max-width: 720px;
+      padding: 4vmin;
+      touch-action: manipulation;
+    }
+    header,
+    main,
+    section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    b {
+      letter-spacing: 2px;
+      font-style: italic;
+    }
+    #state {
+      color: #7de9de;
+    }
+    p {
+      color: #c0d8ea;
+      margin: 14px auto;
+    }
+    button {
+      font: bold 16px system-ui;
+      border: none;
+      background: #79efe0;
+      color: #092236;
+      padding: 14px;
+      border-radius: 14px;
+      width: 100%;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #touch {
+      background: #234662;
+      color: white;
+    }
+    main {
+      margin: 12px auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    #pad {
+      width: min(70vw, 42vh);
+      aspect-ratio: 1;
+      border: 2px solid #45657b;
+      border-radius: 100%;
+      position: relative;
+      touch-action: none;
+      background:
+        linear-gradient(
+          90deg,
+          transparent 49.6%,
+          #45657b 50%,
+          transparent 50.4%
+        ),
+        linear-gradient(transparent 49.6%, #45657b 50%, transparent 50.4%),
+        #113249;
+    }
+    #dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #71efdb;
+      border-radius: 50%;
+      width: 15%;
+      height: 15%;
+    }
+    input {
+      width: 100%;
+      accent-color: #ffb439;
+      height: 40px;
+    }
+    label {
+      flex: 1;
+      min-width: 140px;
+    }
+    @media (orientation: landscape) {
+      body {
+        padding: 2vmin;
+      }
+      p {
+        margin: 6px;
+      }
+      main {
+        margin: 6px;
+      }
+      #pad {
+        width: 44vh;
+      }
+    }
+    #fire {
+      width: min(30vw, 140px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #ff563b;
+      color: white;
+      letter-spacing: 2px;
+      border: 5px solid #ff947e;
+      box-shadow: inset 0 0 0 5px #aa2c20;
+      touch-action: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #fire.pressed {
+      background: #ffb426;
+      transform: scale(0.95);
+    }
+    @media (orientation: landscape) {
+      #fire {
+        width: min(38vh, 23vw);
+      }
+      #pad {
+        width: min(40vh, 28vw);
+      }
+      label {
+        min-width: 90px;
+      }
+      section button {
+        padding: 9px;
+      }
+      #hint {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <header><b>SKYLINE</b><span id="state">Connecting…</span></header>
+  <p id="hint">
+    Hold your phone in landscape at a comfortable angle. Tap Start motion to
+    center.
+  </p>
+  <main>
+    <div id="pad"><div id="dot"></div></div>
+    <label
+      >Throttle · <output id="pct">60</output>%<input
+        type="range"
+        id="throttle"
+        value="60"
+    /></label>
+    <button id="fire" disabled>FIRE</button>
+  </main>
+  <section>
+    <button id="start" disabled>Start motion</button
+    ><button id="touch" disabled>Touch stick</button>
+  </section>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let ws,
+      mode = "",
+      base,
+      x = 0,
+      y = 0,
+      wake;
+    const clamp = (n) => Math.max(-1, Math.min(1, n));
+    let firing = false;
+    const fire = $("fire");
+    function release() {
+      firing = false;
+      fire.classList.remove("pressed");
+    }
+    fire.onpointerdown = (e) => {
+      if (!["motion", "touch"].includes(mode)) return;
+      fire.setPointerCapture(e.pointerId);
+      firing = true;
+      fire.classList.add("pressed");
+    };
+    fire.onpointerup =
+      fire.onpointercancel =
+      fire.onlostpointercapture =
+        release;
+    fire.oncontextmenu = (e) => e.preventDefault();
+    window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", release);
+    function connect() {
+      ws = new WebSocket(
+        "wss://" + location.host + "/" + location.hash.slice(1),
+      );
+      ws.onopen = () => {
+        $("state").textContent = "Connected";
+        $("start").disabled = $("touch").disabled = false;
+      };
+      ws.onclose = (e) => {
+        release();
+        fire.disabled = true;
+        mode = "";
+        $("start").disabled = $("touch").disabled = true;
+        $("state").textContent = "Disconnected";
+        $("start").textContent = "Start motion";
+        if (e.code === 4001) {
+          $("hint").textContent = "Another phone took control.";
+          return;
+        }
+        $("hint").textContent =
+          "Reconnecting… Scan the new QR if the PC server restarted.";
+        setTimeout(connect, 1800);
+      };
+    }
+    connect();
+    function keepAwake() {
+      navigator.wakeLock
+        ?.request("screen")
+        .then((lock) => (wake = lock))
+        .catch(() => {});
+    }
+    function display() {
+      $("dot").style.left = 50 + x * 42 + "%";
+      $("dot").style.top = 50 - y * 42 + "%";
+    }
+    $("throttle").oninput = (e) => ($("pct").textContent = e.target.value);
+    $("start").onclick = async () => {
+      keepAwake();
+      try {
+        if (
+          !window.DeviceOrientationEvent ||
+          (DeviceOrientationEvent.requestPermission &&
+            (await DeviceOrientationEvent.requestPermission()) !== "granted")
+        )
+          throw Error();
+        base = null;
+        release();
+        fire.disabled = true;
+        mode = "waiting";
+        $("hint").textContent = "Hold still…";
+        setTimeout(() => {
+          if (mode === "waiting")
+            $("hint").textContent =
+              "No motion data. Enable motion sensors in Chrome or select Touch stick.";
+        }, 2200);
+      } catch {
+        $("hint").textContent = "Motion unavailable. Select Touch stick.";
+      }
+    };
+    window.addEventListener("deviceorientation", (e) => {
+      if (
+        !["waiting", "motion"].includes(mode) ||
+        e.beta == null ||
+        e.gamma == null
+      )
+        return;
+      const r = Math.PI / 180,
+        b = e.beta * r,
+        g = e.gamma * r,
+        a = (screen.orientation?.angle ?? window.orientation ?? 0) * r;
+      // Resolve gravity along the visible right edge, top edge and screen normal.
+      const u = Math.sin(g) * Math.cos(b),
+        v = Math.sin(b),
+        right = u * Math.cos(a) + v * Math.sin(a),
+        up = v * Math.cos(a) - u * Math.sin(a),
+        normal = Math.cos(g) * Math.cos(b);
+      // Signed pitch stays responsive through vertical, where up alone peaks.
+      const bank = Math.atan2(right, Math.hypot(up, normal));
+      const pitch = Math.atan2(up, normal);
+
+      if (!base || a !== base.a) {
+        base = { bank, pitch, a };
+        mode = "motion";
+        fire.disabled = false;
+        $("start").textContent = "Recenter";
+        $("hint").textContent = "Tilt to aim. Hold FIRE to shoot the drones.";
+      }
+      const axis = (delta) => {
+        const degrees = Math.atan2(Math.sin(delta), Math.cos(delta)) / r;
+        return clamp(
+          (Math.sign(degrees) * Math.max(0, Math.abs(degrees) - 2)) / 23,
+        );
+      };
+      x = axis(bank - base.bank);
+      y = axis(pitch - base.pitch);
+      display();
+    });
+    $("touch").onclick = () => {
+      keepAwake();
+      mode = "touch";
+      fire.disabled = false;
+      x = y = 0;
+      display();
+      $("hint").textContent = "Drag the dot to steer. Release to level out.";
+      $("start").textContent = "Use motion";
+    };
+    const pad = $("pad");
+    function steer(e) {
+      if (mode !== "touch") return;
+      const box = pad.getBoundingClientRect();
+      x = clamp((e.clientX - box.left - box.width / 2) / (0.42 * box.width));
+      y = clamp((box.top + box.height / 2 - e.clientY) / (0.42 * box.height));
+      display();
+    }
+    pad.onpointerdown = (e) => {
+      pad.setPointerCapture(e.pointerId);
+      steer(e);
+    };
+    pad.onpointermove = (e) => {
+      if (pad.hasPointerCapture(e.pointerId)) steer(e);
+    };
+    pad.onlostpointercapture = () => {
+      if (mode === "touch") {
+        x = y = 0;
+        display();
+      }
+    };
+    setInterval(() => {
+      if (document.hidden || ws.readyState !== 1 || ws.bufferedAmount > 1024)
+        return;
+      if (mode === "touch" || mode === "motion")
+        ws.send(
+          JSON.stringify([x, y, $("throttle").value / 100, Number(firing)]),
+        );
+    }, 25);
+  </script>
+</html>

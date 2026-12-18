@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>Skyline • Flight Simulator</title
+  ><link rel="stylesheet" href="/style.css" />
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="44" height="35" viewBox="0 0 48 36" fill="currentColor">
+          <path d="M24 0 48 31 24 20 0 31Z" />
+          <path d="M24 24 36 30 24 35 12 30Z" /></svg
+        >SKYLINE
+      </div>
+      <div class="tools">
+        <button id="connect"><i></i><span id="status">Pair phone</span></button
+        ><button id="full" aria-label="Fullscreen">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="white"
+            stroke-width="2"
+          >
+            <path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div id="heading">000° N</div>
+    <section id="pair">
+      <div class="label">PHONE CONTROLLER</div>
+      <h1>Drone hunt</h1>
+      <p>Scan with your Android camera on the same Wi-Fi as this PC.</p>
+      <img id="qr" alt="Controller QR code" />
+      <div id="address"></div>
+      <p class="small">
+        Open in Chrome. Check the address above if a local certificate warning
+        appears.
+      </p>
+      <button id="play">Fly with keyboard <b>→</b></button>
+    </section>
+    <div id="hud">
+      <div><span>SPEED</span><strong id="speed">144</strong> km/h</div>
+      <div><span>ALTITUDE</span><strong id="alt">120</strong> m</div>
+      <div><span>THROTTLE</span><strong id="power">60</strong> %</div>
+    </div>
+    <div id="score">
+      <div><span>POINTS</span><strong id="points">0</strong></div>
+      <div><span>DRONES</span><strong id="kills">0</strong> / 12</div>
+      <div><span>RINGS</span><strong id="count">0</strong> / 12</div>
+    </div>
+    <div id="sight" hidden></div>
+    <div id="reward" hidden></div>
+    <div id="notice" hidden></div>
+    <footer id="keys" hidden>
+      ↑ ↓ Pitch　 ← → Bank　 W S Throttle　 Space Fire　 P Pause　 R Restart
+    </footer>
+    <script type="module" src="/flight.js"></script>
+  </body>
+</html>
